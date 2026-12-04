@@ -1,0 +1,31 @@
+# Reporte de Incidente: Detección de tráfico Comando y Control
+
+## 1. Resumen Ejecutivo
+* **Severidad:** Alta 
+* **Veredicto:** Verdadero Positivo 
+* **Estado:** Escalado a Tier 2 
+* **Resumen:** Se descargó el paquete 24926 que contenía un archivo .exe y se observó patrón de beaconing C2  de conexión 30 segundos después hacia la misma IP, se recomienda aislar el equipo y escalar a Tier 2.
+
+## 2. Detalles de la Alerta y Activos Afectados
+* **Fecha y hora (UTC):** 2025-01-22 20:04:24 UTC
+* **Herramienta de detección:** Wireshark 
+* **Host afectado:** IP 10.1.17.215 MAC 00:d0:b7:26:4a:74
+* **Usuario involucrado:** `shutchenson`
+
+## 3. Línea de Tiempo y Análisis Técnico
+1. **20:04:24** - El usuario shutchenson descargó un archivo .exe del dominio BLUEMOONTUESDAY.COM .La IP de origen del paquete 199.232.214.172. La computadora del usuario corresponde a la IP 10.1.17.215 MAC 00:d0:b7:26:4a:74. 
+
+2. Se observa un patrón de beaconing C2  de conexión 30 segundos después hacia la misma IP 
+
+## 4. Indicadores de Compromiso (IoCs)
+* **IP Maliciosa:** `199.232.214.172` (Reportada en AbuseIPDB con 0% de confianza de abuso y presenta 1 reporte de fuerza bruta)
+* **Dominio:** `BLUEMOONTUESDAY.COM`
+
+* **Táctica:** 
+Se identifica patrón de beaconing C2 luego de la descarga del archivo con malware. Proceso donde una vez infectado un equipo, el malware envía señales periódicas de 30 segundos cada cierto tiempo hacia el servidor del atacante para pedir instrucciones.
+
+## 5. Acciones de Contención y Remediación Recomendadas
+
+Al verificar la IP 199.232.214.172  en VirusTotal, el resultado fue **0/92 detecciones** al momento de la consulta, lo que indica ausencia de coincidencia maliciosa conocida y su ubicación es Estados Unidos. Por lo que se necesita vigilar la IP.
+Verificar que el dominio BLUEMOONTUESDAY.COM este bloqueado del firewall
+Se necesita aislar inmediatamente el equipo del usuario shutchenson corresponde a la IP 10.1.17.215 MAC 00:d0:b7:26:4a:74 y escalar al Tier 2 adjuntando la evidencia de la actividad sospechosa. 

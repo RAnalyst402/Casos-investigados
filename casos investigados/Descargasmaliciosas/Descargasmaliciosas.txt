@@ -1,0 +1,31 @@
+# Reporte de Incidente: Análisis de descarga maliciosa
+
+## 1. Resumen Ejecutivo
+- **Severidad:** Alta 
+- **Veredicto:** Verdadero positivo
+- **Estado:** Escalar a Tier 2
+- **Resumen:** Se analizó la captura de tráfico `2025-01-22-traffic-analysis-exercise.pcap` en Wireshark mediante el filtro `http.request` y la exportación de objetos HTTP (`Archivo -> Exportar objetos -> HTTP...`), identificando objetos de tipo `application/octet-stream`, `application/x-chrome-extension` y validando su hash SHA-256 en VirusTotal.
+
+## 2. Detalles de la Alerta y Evidencia Recolectada
+- **Captura analizada:** `2025-01-22-traffic-analysis-exercise.pcap`
+- **Herramientas utilizadas:** Wireshark, PowerShell (`Get-FileHash`) y VirusTotal
+- **Archivo exportado:** paquetes nombrados como `5033, 7839, 24317,19294` guardados en `C:\Labs\Evidencia`
+- **Tipo de contenido (Content-Type):** `application/octet-stream` / `application/x-chrome-extension’, 
+- ‘Con GetFileHash se obtuvieron los SHA-256 siguientes:`
+- **SHA-256 del paquete 24926:** `3E3466677FBD2CB42FF84577F3AAB9D1128C2E90361596363529786F61AA5FAB`
+- **SHA-256 del paquete 7839:** `585DE38D235AE02DB9B82F20B88251C2B1DD4CD3B0037A77`
+
+
+## 3. Análisis Técnico y Reputación
+1. Se filtró el tráfico HTTP en Wireshark (`http.request`) y se revisaron los objetos disponibles en **Archivo -> Exportar objetos -> HTTP...**, donde se observa principalmente `application/octet-stream`, `application/x-chrome-extension`.
+2. Cada objeto seleccionado se guardó sin ejecutar en `C:\Downloads\evidencia` y se calculó su hash SHA-256 en PowerShell.
+3. Al consultar el hash del paquete 24926 que tenía por nombre “am_delta_patch_1.421.1491.0_c8e6042b36d8f357a8e298b6f9f2fcde561c2e02.exe” en VirusTotal, el resultado fue **0/69 detecciones** al momento de la consulta, lo que indica ausencia de coincidencia maliciosa conocida por firma para ese hash, en resumen de la actividad la etiqueta de detección lo clasifica al archivo como malware en el sandbox de Cazador de Yomi.
+4. Al consultar el hash del paquete 7839 en VirusTotal, el resultado fue **0/60 detecciones** al momento de la consulta, lo que indica ausencia de coincidencia maliciosa conocida por firma para ese hash y exige revisar el contexto HTTP pero hay comentarios reglas IDS colaborativas que reportan con nivel bajo archivo barre puertos filtrado por TCP con evasión de defensa mediante renombramiento binario.
+
+
+## 4. Acciones Recomendadas
+1. Revisar en Wireshark el flujo HTTP (`Follow -> HTTP Stream`) y las peticiones cercanas en el tiempo para verificar el dominio origen, la URL exacta y si hubo descargas o ejecuciones posteriores a la descarga del paquete 24926 que contenía un archivo .exe aislando la computadora que utiliza el usuario shutchenson con IP 10.1.17.215 MAC 00:d0:b7:26:4a:74. La IP de origen del paquete 199.232.214.172.
+Bloquear el dominio /URL BLUEMOONTUESDAY.COM en el firewall y agregar el hash SHA-256 del paquete a la lista de bloqueo.
+2. Comparar o validar también los demás objetos exportados (`application/octet-stream`, `application/x-chrome-extension`) y sus hashes en VirusTotal.
+3. Mantener los archivos exportados aislados en `C:\Labs\Evidencia` sin ejecutarlos y correlacionar con alertas de endpoint o proxy si existieran.
+4. Mantener bajo vigilancia paquetes con comportamiento barre puertos filtrado por TCP con evasión de defensa mediante renombramiento binario.
