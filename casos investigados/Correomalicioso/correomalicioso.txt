@@ -1,0 +1,31 @@
+# Reporte de Incidente: Equipo infectado
+
+## 1. Resumen Ejecutivo
+* **Severidad:** Alta
+* **Veredicto:** Verdadero Positivo 
+* **Estado:** Contenido
+* **Resumen:** En la bandeja de entrada de correo electrónico dylan@letsdefend.io, invita a instalar sistema operativo Windows 11, se bloqueó el correo electrónico del remitente y el puerto de origen se agregó al firewall.
+
+## 2. Detalles de la Alerta y Activos Afectados
+* **Fecha y hora (UTC):** 2025-03-13 00:44:00
+* **Herramienta de detección :** AbuseIPDB y Virus Total
+* **IP remitente:** `132.232.40.201
+* **Usuario involucrado:** `dylan`
+
+## 3. Línea de Tiempo y Análisis Técnico
+1. **00:44:00** - El usuario recibió un correo con el asunto *"Actualice su sistema a Windows 11 Pro GRATIS"* desde `update@windows-update.site`
+2. El usuario dio clic sobre el botón actualizar ahora. El equipo ahora presenta una página web similar al oficial de Windows.
+
+## 4. Indicadores de Compromiso (IoCs)
+* **IP Maliciosa:** `132.232.40.201` (Reportada en AbuseIPDB con 0% de confianza de abuso hasta la fecha, el país de origen es China)
+* **Dominio:** `https://www.windows-update.site/` reportado en VirusTotal Al consultar la url en VirusTotal, el resultado fue **9/93 detecciones** al momento de la consulta, categorizado como sitio de malware que contiene spyware.
+* **Táctica:** Envío de correo electrónico con invitación a actualizar el sistema operativo a la versión más reciente.
+
+## 5. Acciones de Contención y Remediación Recomendadas
+1. Aislar el equipo del usuario dylan de la red.
+2. Bloquear la IP 132.232.40.201 y el dominio remitente en el firewall y gateway de correo.
+3. Restablecer las credenciales del usuario `dylan` y revocar sesiones activas.
+4. Buscar la url en el resto de los equipos de la red para descartar propagación y verificar si han reenviado este correo a otros empleados.
+
+
+
