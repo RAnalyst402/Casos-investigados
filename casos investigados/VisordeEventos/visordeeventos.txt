@@ -1,0 +1,24 @@
+# Reporte de auditoria: Event IDs Clave de Windows
+
+#Equipo auditado: Desktop-HP14-001 
+#Fuentes analizadas: Registros de Windows sobre seguridad y sistema.
+#Estado del equipo en general: Sin hallazgos maliciosos.
+
+
+Referencia de eventos nativos de Windows relevantes para auditoría, detección y respuesta inicial.
+
+| Event ID | Nombre / Significado | Registro| Hallazgo sobre el equipo |
+| :--- | :--- | :--- | :--- |
+| **4624** | Inicio de sesión correcto | Seguridad |No se detectan accesos laterales o inicios en horarios atípicos. |
+| **4625** | Error al iniciar sesión | Seguridad | No se detectan fallos seguidos al iniciar sesión, no hay amenazas de ataque por fuerza bruta o escaneo de credenciales. |
+| **4634** | Cierre de sesión de cuenta | Seguridad | Se detecta que cada evento ID tiene su coincide con un cierre de sesión. Se delimitan las ventanas de actividad. |
+| **4672** | Asignación de privilegios especiales a nuevo inicio de sesión | Seguridad | Se otorgaron privilegios elevados de administrador al iniciar sesión. Coincide con el inicio de sesión de cuentas privilegiadas. |
+| **4688** | Creación de un nuevo proceso | Seguridad | No se detectan scripts o herramientas sospechosas. |
+| **4720** | Se creó una cuenta de usuario | Seguridad | No se registra creación de usuarios locales/de dominio. |
+| **4732** | Se agregó un miembro a un grupo local habilitado para seguridad | Seguridad | No hay miembros agregados a grupos sensibles como Administrator/ Remote Desktop. |
+| **7045** | Instalación de un nuevo servicio en el sistema | Sistema | No hay registro de un nuevo servicio de Windows. No se detecta instalación de  servicios para persistencia o ejecución remota. |
+
+## Notas rápidas de investigación
+- **Ruido:** Se observan servicios del sistema y tareas programadas con actividad regular.
+##Recomendaciones:
+- **Mejora de visibilidad:** Habilitar la auditoría avanzada con Sysmon para obtener telemetría detallada de ejecución de binarios y conexiones de red.
