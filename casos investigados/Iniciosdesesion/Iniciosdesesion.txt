@@ -1,0 +1,27 @@
+# Reporte de auditoria: Inicios de sesión maliciosos
+
+# Equipo auditado:Desktop-HP14-002 
+# Fuentes analizadas: Registros de Windows sobre seguridad y sistema.
+# Estado del equipo en general: Inicios de sesión maliciosos.
+# Veredicto: Verdadero positivo 
+# Fecha de auditoria: 8-12-2026
+
+
+# Referencia de eventos nativos de Windows relevantes.
+
+| Event ID | Hallazgo sobre el equipo |
+| :--- | :--- |
+| **4625** | Error al iniciar sesión | Seguridad | Se detectan 4 fallos seguidos al iniciar sesión desde la cuenta de administrador el primero fue 16:19:03 y el segundo se registra 16:19:10, el tercero a las 19:04:45 y el cuarto 19:04:52|
+
+|** 4624** | No se registra al momento del reporte evento exitoso de ingreso al equipo después de las 19:04:52.
+
+
+
+## Notas de investigación
+- **Evento: ** El evento 4625 registró en el código de estado  0xc000006d el cual confirma que el intento de inicio de sesión no es valido debido a que el usuario o la contraseña son incorrectos, el código de subestado 0xc0000380 rechaza el acceso por directiva de seguridad sobre la cuenta.
+- **Ruido:** Se observan servicios del sistema y tareas programadas con actividad regular en la computadora del administrador antes del acceso físico no autorizado para iniciar sesión.
+- **Inspección de horario:** El administrador ya no estaba en su escritorio cuando fueron los intentos de inicio de sesión, su jornada laboral termina a las 16:00:00. Valida el acceso físico no autorizado al equipo.
+## Recomendaciones:
+- **Política de seguridad de la empresa**: Reforzar a través de la capacitación la importancia de activar la pantalla de bloqueo manual Windows + L cuando se levanten de su estación de trabajo y agregar el bloqueo automático por inactividad.
+- **Restricción de acceso**: Delimite zonas para el acceso solo a personal autorizado donde se encuentre equipo con información sensible. Agregar restricciones de horario en el equipo específico.
+- **Incorporación de control y monitoreo:** Implementar cámaras de seguridad en los pasillos. Agregar en las políticas de seguridad el ingreso a las áreas con una identificación biométrica y carnet del empleado como factor de doble verificación de identidad, con el fin de resguardar información sensible.
