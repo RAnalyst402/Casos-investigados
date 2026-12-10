@@ -1,0 +1,23 @@
+# Reporte de guía rápida: Telemetría con Sysmon (Event ID 1 y Event ID 3)
+
+- **Herramienta:** Microsoft Sysmon v15.3 + Visor de Eventos de Windows
+- **Resumen:** Se identificaron ejecuciones de `PING.EXE` desde PowerShell y tráfico de red saliente asociado a `svchost.exe` (`NETWORK SERVICE`).
+- **Ruta del registro:** `Registros de aplicaciones y servicios > Microsoft > Windows > Sysmon > Operational`
+
+## 1. Diferencia frente a los logs nativos de Windows
+Los registros nativos de Windows (`Seguridad`) registran la creación de procesos, pero no detallan los argumentos exactos ejecutados (`CommandLine`)ni qué binario específico realizó una conexión de red saliente. Por este motivo Sysmon permite tener visibilidad clave para el análisis en un SOC.
+
+## 2. Análisis de la Relación Padre-Hijo (Event ID 1 — Process Create)
+Cada ejecución de un programa genera una jerarquía que permite rastrear el origen de una acción:
+- **Proceso Padre (`ParentImage`):** El programa que lanzó la ejecución C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+- *Proceso Hijo (`Image`):** El nuevo proceso creado: C:\Windows\System32\PING.EXE
+- **Línea de Comandos (`CommandLine`):** La instrucción exacta ejecutada: C:\WINDOWS\system32\PING.EXE" 8.8.8.8
+
+## 3. Telemetría de Red por Proceso (Event ID 3 — Network Connection)
+Permite identificar qué proceso inició tráfico de red y hacia qué destino:
+- **Ejecutable (`Image`):**  C:\Windows\System32\svchost.exe
+- **Cuenta de usuario (`User`):** `NT AUTHORITY\NETWORK SERVICE`
+- **Destino (IPDestino/Puerto):** ` 179.51.50.202:53`
+
+**Nota de análisis:** El proceso padre tiene sentido respecto al proceso hijo en Windows, `svchost.exe` aloja servicios legítimos del sistema (red) bajo `NETWORK SERVICE`.
+
