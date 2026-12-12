@@ -1,0 +1,38 @@
+# Reporte de simulación : Detección de Persistencia en Windows mediante Instalación de Servicio (Event ID 7045)
+
+- **Fecha:** 2026-12-11 21:40:50
+- **Equipo Analizado:** `Desktop-HP-14`
+- **Fuente de Telemetría:** Windows Event Log (`Registros de Windows > Sistema`, Event ID `7045`)
+- **Herramientas:** PowerShell y Visor de Eventos de Windows
+- **Severidad:** Media (Simulación controlada de persistencia)
+- **Veredicto:** Prueba de Laboratorio 
+- **Estado:** Eliminado
+
+---
+
+## 1. Resumen Ejecutivo
+Durante la evaluación de mecanismos de persistencia en Windows, se detectó la instalación de un nuevo servicio registrado mediante el **Event ID 7045** en el canal `Sistema`. La creación de servicios permite a un atacante ejecutar binarios de forma persistente tras reiniciar el equipo. Se verificó el ejecutable configurado en `ImagePath` y se procedió a la eliminación del servicio de prueba.
+
+## 2. Análisis de Telemetría (Sistema — Event ID 7045)
+Datos extraídos del registro de instalación de servicio en el Visor de Eventos:
+
+| Campo del Evento | Valor Observado | Hallazgo Analítico |
+| :--- | :--- | :--- |
+| **Event ID** | `7045` | Indica la creación de un nuevo servicio en el Administrador de Control de Servicios (SCM). |
+| **Nombre del servicio** | TestSOC7045
+ | Identificador del servicio registrado en el sistema. |
+| **Archivo de imagen (`ImagePath`)** | C:\Windows\System32\svchost.exe -k netsvcs | Binario o comando configurado para ejecutarse de manera automática al iniciar el servicio |
+| **Tipo de servicio ** | Inicio automático según servicio de modo de usuario | Define si arranca automáticamente con el sistema o bajo demanda. |
+| **Cuenta del servicio** | LocalSystem | Contexto de privilegios con el que correría el proceso. |
+
+## 3. Táctica
+- **Táctica:** Persistencia de un servicio instalado por un atacante, su arranque esta vinculado con el inicio del equipo.
+
+## 4. Nota de Cobertura de Telemetría (Detección)
+**El Event ID 7045** en `Sistema` ofrece visibilidad inmediata sin configuración adicional para detectar persistencia basada en servicios.
+
+## 5. Acciones de Remediación y Validación
+1. Se detuvo y eliminó el servicio de prueba del sistema (sc.exe delete TestSOC7045) con el uso de PowerShell como administrador para ejecutar el comando Unregister-ScheduledTask -TaskName "TestSOC4698" -Confirm:$false
+sc.exe delete TestSOC7045
+2. Se verificó que no quedaran binarios sospechosos asociados a  C:\Windows\System32\svchost.exe -k netsvcs  en rutas no estándar .
+
