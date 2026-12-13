@@ -1,0 +1,50 @@
+# Reporte de Incidente: Ejecución remota de comandos
+
+## 1. Resumen Ejecutivo
+* **Severidad:** Alta 
+* **Veredicto:** Verdadero Positivo 
+* **Estado:** Escalado a Tier 2 
+* **Resumen:** En los procesos se observan comandos de reconocimiento, creación de cuentas, el host fue comprometido de manera remota desde una IP con reportes de ataque a aplicaciones web, inyección SQL y Bad Web Bot, se escaló a Tier 2 para descartar más activos comprometidos.
+
+## 2. Detalles de la Alerta y Activos Afectados
+* **Fecha y hora (UTC):** 2024-01-11 13:12:12 
+* **Herramienta de detección:** Abuse IPDB, consola del sistema operativo Linux.
+* **Host afectado:** `Apache OFBiz 16.11.01` (IP: `172.16.17.202`)
+* **Usuario involucrado:** `Contador`
+* **Sistema Operativo:** Linux Ubuntu 20.04.02
+* **Cliente/Servidor:** Servidor
+
+## 3. Línea de Tiempo y Análisis Técnico
+1.**12:03:39** - En la terminal se ejecuta el comando /bin/sh -c ./gradlew ofbiz 
+2. **12:03:42** - El usuario realizó una búsqueda en el navegador la IP de destino es 34.95.74.180   
+3. **12:04:12: - El servidor Apache OFBiz estaba siendo iniciado con el comando /usr/lib/jvm/java-8-openjdk-amd64/bin/java -Xms128M -Xmx1024M -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -cp /ofbiz/build/libs/ofbiz.jar org.apache.ofbiz.base.start.Start 
+4. **13:12:12** - Se observa la IP de destino 37.19.221.230
+5. **13:12:12** - El atacante verifica qué usuario tiene en ese momento con el comando whoami
+6. **13:28:44** - Se crea un archivo en el sistema con el comando /bin/bash touch /tmp/rce
+7. **13:45:52** - El atacante recolecta información del sistema operativo con el comando uname -a
+8. **13:48:37** - El atacante enumeró a los usuarios del sistema con el comando cat /etc/passwd
+9. **13:49:39** - El atacante creó el usuario h4xops
+10. **13:51:49** - El atacante ejecuta el comando /usr/bin/perl /usr/sbin/adduser h4xops sudo para darle permisos de administrador
+11. **13:51:55** - El atacante manipula los permisos del grupo sudo con el comando /usr/bin/gpasswd -un sudo h4xops 
+12. **13:52:15** - El atacante verifica los permisos del usuario creado con el comando id h4xops
+
+## 4. Indicadores de Compromiso (IoCs)
+* **IP Maliciosa:** `37.19.221.230 ` (Reportada en AbuseIPDB con 12% de confianza de abuso) con reportes de ataque a aplicaciones web, inyección SQL y Bad Web Bot. 
+* **Dominio:** `datacamp.co.uk`
+* **Táctica:** El atacante logra ejecutar comandos en el servidor por medio de una vulnerabilidad en OFBiz de manera remota, recopila información del sistema y crea un usuario para persistencia y ofuscación en el endpoint.
+
+## 5. Recomendaciones
+1. Aislar el host Apache OFBiz 16.11.01 
+2. Bloquear la IP 37.19.221.230` y el dominio remitente en el firewall.
+3. Revisar:
+/var/log/auth.log
+/var/log/syslog
+/var/log/ofbiz
+Los procesos activos
+Las claves SSH en /home/h4xops/.ssh/
+Los cronjobs en /etc/cron*
+Los binarios modificados en /usr/bin y /usr/sbin
+4. Eliminar el usuario h4xops 
+5. Actualizar OfBiz a la versión más reciente para obtener parches.
+
+
