@@ -1,0 +1,38 @@
+ Guía: Búsquedas e investigación en el SIEM (Splunk)
+
+index=main 
+Muestra todos los registros, necesita seleccionar el filtro de tiempo en el menú desplegable
+
+| metadata type = sourcetypes 
+Tipos de datos que se presentan en el entorno, en la tabla muestra valores, conteo y porcentaje que representa. Web traffic significa conexiones web hacia y desde el servidor web. Firewalls logs significa los registros del firewall, muestra el tráfico permitido y bloqueado.
+
+Filtrado 
+index= * EventCode=4625 | stats count by src_ip, Account_Name | sort -count
+Filtro de todos los eventos 4625 relacionados con seguridad del sistema operativo Windows,muestra el conteo de recursos por ip de origen, nombre de la cuenta y ordenados de manera descendente ( con las cuentas más atacadas al inicio)
+
+Interesting Fields 
+Para un triaje inicial los conjuntos de datos separados con campos de la lista extraen campos clave.
+src_ip: ip de origen
+dest_ip: ip de destino
+user: cuenta de usuario involucrada en la sesión.
+
+Valores donde suelen esconderse ataques
+Valores frecuentes: revelan repeticiones masivas, automatizaciones. Se pueden encontrar ataques de fuerza bruta, descifrado de contraseñas, escaneo de puertos, escaneo de directorios hacia un servidor de comando y control (C2).
+
+Valores raros: revelan anomalías y movimientos de binarios desconocidos, inicios de sesión de países inusuales, inicios de sesión fuera del horario regular y de dominios registrados recientemente.
+
+
+Reconocimiento web
+/.env utilizado para escanear archivos mal configurados y expuestos públicamente donde pueden encontrarse credenciales de bases de datos, claves de API, secretos de los desarrolladores.
+
+Complementos:
+Limpieza de columnas clave en el filtrado.
+index=* EventCode=4625 | table _time, src_ip, dest_ip, Account_Name, failure_reason
+Limpieza de ip duplicadas
+index=* src_ip="198.51.100.42" | dedup dest_ip | table _time, src_ip, dest_ip
+Encontrar picos de actividad en el tiempo
+index=* EventCode=4625 | timechart span=5m count by src_ip
+Fallos de acceso tras un ataque de fuerza bruta (múltiples eventos 4625)
+index=* (EventCode=4625 OR EventCode=4624) | stats count(eval(EventCode=4625)) as Fallos, count(eval(EventCode=4624)) as Exitos by src_ip, Account_Name | where Fallos > 5 AND Exitos > 0
+
+
