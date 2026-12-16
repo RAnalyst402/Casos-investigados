@@ -1,0 +1,23 @@
+Guía: Detección de ataques web en logs del SIEM
+Herramientas: Splunk, AbuseIPDB
+Para detectar logs en el servidor web es necesario filtrar códigos de error de HTTP que sean masivos
+
+status=404 o status=500
+
+Además, puede buscar firmas de ataque en la URL 
+UNION / SELECT son indicadores frecuentes de intentos de inyección SQL en parámetros o URLs.
+
+../: Intento de Path Traversal / Directory Traversal para acceder a rutas fuera del directorio web esperado.
+
+sqlmap / nikto: Firmas asociadas a herramientas automatizadas de escaneo o explotación web (pueden aparecer en User-Agent o cadenas de consulta).
+
+index=* sourcetype=*access* | search "UNION" OR "SELECT" OR "../" OR "sqlmap" OR "nikto"
+
+Para identificar rápidamente es conveniente agruparlo por clientip, src_ip, user_agent.
+| stats count by clientip, src_ip, user_agent (o los campos de IP y user_agent 
+
+Verificar si hay respuesta status = 200, este es un indicador que el servidor procesó la petición(respondió con éxito a la solicitud HTTP),  en lugar de realizar un bloqueo si la solicitud fue aceptada en vez de bloqueada o rechazada (403, 404, 429).
+
+En un reporte de ataque web debe ser incluida la IP del atacante, el código malicioso o mensaje enviado (puede ser la URL del sitio web sospechoso que se ejecutó) y los códigos de respuesta HTTP. 
+
+Abuse IPDB es útil para consultar la reputación histórica de la IP atacante, verificar categorías de abuso y contextualizar el hallazgo, siempre contrastando con los logs locales del servidor web. 
