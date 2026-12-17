@@ -1,0 +1,43 @@
+# Reporte #8: Análisis Técnico de Cabeceras de Phishing
+
+- **Fecha del correo (UTC):** `2026-03-30 16:18:08`
+- **Fecha de análisis:** `2026-12-16`
+- **Muestra analizada:** Correo sospechoso (`Zahlung akzeptiert`)
+- **Herramientas:** Bloc de notas, MxToolbox Email Header Analyzer, AbuseIPDB
+- **Severidad:** Media
+- **Veredicto:** Verdadero Positivo (Phishing por abuso de infraestructura legítima en la nube)
+- **Estado:** Documentado
+
+---
+
+## 1. Resumen Ejecutivo
+Se realizó el análisis técnico de cabeceras de un correo electrónico sospechoso recibido con el nombre visible **"Zahlung akzeptiert"** o *Pago aceptado* en alemán. Aunque el mensaje aprobó las validaciones **SPF** y **DKIM** y se originó desde una dirección IP perteneciente a la infraestructura de Google LLC (`209.85.167.200`), el remitente real corresponde a un subdominio gratuito de Firebase (`no-reply@fambet-d76e6.firebaseapp.com`) sin vínculo a entidad financiera. Se confirma intento de phishing que abusa de servicios cloud confiables para evadir filtros de reputación.
+
+## 2. Análisis de Cabeceras e Identidad del Remitente
+
+| Campo de Cabecera | Valor Observado | Hallazgo Analítico |
+| :--- | :--- | :--- |
+| **From (Nombre visible)** | `Zahlung akzeptiert` | Señuelo en alemán diseñado para generar urgencia o curiosidad sobre una supuesta transacción. |
+| **From (Dirección real)** | `no-reply@fambet-d76e6.firebaseapp.com` | Subdominio gratuito alojado en Google Firebase (`firebaseapp.com`), ajeno a una organización legítima. |
+| **Return-Path** | `no-reply@fambet-d76e6.firebaseapp.com` | Coincide con la dirección remitente autorizada en la plataforma de Firebase. |
+| **Reply-To** | `No presente` | No se configuró una cabecera `Reply-To` distinta; usa por defecto la dirección `From`. |
+| **SPF** | `Pass` | El servidor remitente está autorizado dentro de la infraestructura de Firebase/Google. |
+| **DKIM** | `Pass` | La firma criptográfica del mensaje es válida para la plataforma de envío. |
+| **DMARC** | `No encontrado` ( sin política) | El subdominio no cuenta con un registro DMARC válido, careciendo de política de rechazo o cuarentena. |
+
+## 3. Rastreo de Origen (`Received`) y Reputación de IP
+- **Salto de origen externo (`Received`):** `mail-oi1-f200.google.com` (`209.85.167.200`) entregado hacia `SN1PEPF00036F40.mail.protection.outlook.com` el `Mon, 30 Mar 2026 16:18:08 +0000`.
+- **IP Pública de Origen:** `209.85.167.200`
+- **Consulta en AbuseIPDB:** **0% de confianza de abuso (Bajo riesgo)** — Infraestructura compartida de Google LLC; en los comentarios de la comunidad se observan *email spam* y escaneo de puertos, un comportamiento habitual cuando actores maliciosos abusan de servicios gratuitos en la nube para campañas de phishing sin ser bloqueados por listas negras.
+
+## 4. Indicadores de Compromiso (IoCs)
+- **Dirección remitente:** `no-reply@fambet-d76e6.firebaseapp.com`
+- **Subdominio malicioso:** `fambet-d76e6.firebaseapp.com`
+- **IP de origen observada:** `209.85.167.200` (`mail-oi1-f200.google.com`)
+- **Señuelo / Display Name:** `Zahlung akzeptiert`
+
+## 5. Recomendaciones y Contención
+1. **Bloquear el remitente y subdominio específico** (`no-reply@fambet-d76e6.firebaseapp.com` y `fambet-d76e6.firebaseapp.com`) en la pasarela de correo (*Secure Email Gateway*).
+2. **No bloquear la IP `209.85.167.200` ni el dominio raíz `firebaseapp.com`** a nivel global, ya que pertenecen a servicios legítimos de Google y su bloqueo interrumpiría correos válidos.
+3. **Búsqueda y purga en buzones (*Threat Hunting*):** Revisar en los registros de correo si otros usuarios de la compañía recibieron mensajes desde `fambet-d76e6.firebaseapp.com` y eliminarlos de inmediato.
+4. **Concienciación:** Capacitar a los usuarios sobre correos con notificaciones de pago inesperadas en otros idiomas, incluso cuando no muestran advertencias de remitente no verificado.
