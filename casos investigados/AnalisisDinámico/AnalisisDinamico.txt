@@ -1,0 +1,43 @@
+# Reporte: Análisis Dinámico en Sandbox (Any.Run) y Sanitización de IoCs
+
+- **Fecha de análisis:** 2026-12-17
+- **Muestra analizada:** `Analisis Exe` (Tarea Any.Run: `a37ce6f4-b570-4572-9495-04f61251dc71`)
+- **Hash SHA-256:** `0b41b8fb9f0f23539011bed458d0858cd7b4ca76735ca41356d5fa1fd17afffd`
+- **Herramientas:** Any.Run (Sandbox Cloud), CyberChef (`Defang`), AbuseIPDB, VirusTotal
+- **Severidad:** Alta
+- **Veredicto:** Verdadero Positivo (Malware confirmado en entorno aislado — AgentTesla)
+- **Estado:** IoCs extraídos
+---
+## 1. Resumen Ejecutivo
+Se realizó el análisis dinámico en entorno aislado (Sandbox Windows 10) de una muestra sospechosa (`exe.exe`) para observar su comportamiento sin comprometer equipos de producción. Durante la detonación se identificó la ejecución en cadena de procesos del sistema y binarios secundarios junto con conexiones externas vinculadas a la familia **AgentTesla** (detectada por 57/69 motores en VirusTotal). 
+
+## 2. Análisis del Árbol de Procesos (*Processes*)
+Al ejecutar la muestra en el entorno virtualizado, se observó la siguiente cadena de ejecución:
+1. **Proceso inicial (`exe.exe`):** Ejecución inicial del binario sospechoso.
+2. **Procesos hijos en cadena (`WmiPrvSE.exe` / `ZxAzv.exe` / `slui.exe`):**
+   - `WmiPrvSE.exe`: Interacción/ejecución.
+   - `slui.exe` junto a `ZxAzv.exe`: Abuso de binario legítimo de Windows para **evasión y ejecución con privilegios elevados**, despliegue de carga (`ZxAzv.exe`), persistencia e inyección de procesos.
+
+## 3. Actividad de Red (*Network: DNS y HTTP Requests*)
+Monitoreo de tráfico durante la ejecución las las conexiones maliciosas del tráfico base del sistema operativo:
+- **Conexión / IP sospechosa:** `92[.]205[.]7[.]112` (geolocalizada en Francia; cuenta con 0% de confianza de abuso actual en AbuseIPDB, pero registra comentarios comunitarios previos por ataques DDoS, *Bad Web Bot* y fuerza bruta).
+- **Peticiones HTTP/HTTPS base del equipo (Tráfico legítimo de Windows 10 — descartado para bloqueo):**
+  - `POST / 500`: `hxxps[://]activation-v2[.]sls[.]microsoft[.]com/SLActivateProduct/SLActivateProduct[.]asmx?configextension=Retail`
+  - `GET / 200`: `hxxp[://]www[.]microsoft[.]com/pkiops/crl/Microsoft%20ECC%20Product%20Root%20Certificate%20Authority%202018[.]crl`
+  - `GET / 200`: `hxxp[://]www[.]microsoft[.]com/pkiops/crl/Microsoft%20ECC%20Update%20Secure%20Server%20CA%202[.]1[.]crl`
+  - `GET / 304`: `hxxp[://]crl[.]microsoft[.]com/pki/crl/products/MicRooCerAut2011_2011_03_22[.]crl`
+  - `POST / 403`: `hxxps[://]go[.]microsoft[.]com/fwlink/?LinkID=2257403&clcid=0x409`
+  - `GET / 200`: `hxxp[://]oneocsp[.]microsoft[.]com/ocsp/MFQwUjBQME4wTDAJBgUrDgMCGgUABBR0TBEVYklX7A9yLoLD9hqmCWDxFgQU3pGGSLehMVkx8UtfB6nciHnaqHYCEzMAAAAPMyBlN%2B5Crk8AAAAAAA8%3D`
+  - `GET / 200`: `hxxp[://]ocsp[.]digicert[.]com/MFEwTzBNMEswSTAJBgUrDgMCGgUABBQ50otx%2Fh0Ztl%2Bz8SiPI7wEWVxDlQQUTiJUIBiV5uNu5g%2F6%2BrkS7QYXjzkCEAsMayxGaRewR3PGR9SvwMg%3D`
+
+## 4. Indicadores de Compromiso (IoCs — *Defanged*)
+- **Hash SHA-256:** `0b41b8fb9f0f23539011bed458d0858cd7b4ca76735ca41356d5fa1fd17afffd` (Reportado en VirusTotal por **57/69** motores como **AgentTesla**).
+- **Dominio malicioso:** `mail[.]albatraparts[.]com` (Alojado en Estados Unidos, reportado como malicioso por **2/92** motores en VirusTotal y asociado a esta muestra).
+- **Dirección IP asociada:** `92[.]205[.]7[.]112`
+- **Binario secundario observado:** `ZxAzv.exe`
+
+## 5. Recomendaciones
+1. Bloquear en el firewall, proxy y DNS corporativo el dominio `mail[.]albatraparts[.]com` y la IP `92[.]205[.]7[.]112` (excluyendo los dominios legítimos de Microsoft y DigiCert).
+2. Añadir el hash SHA-256 (`0b41b8fb9f0f23539011bed458d0858cd7b4ca76735ca41356d5fa1fd17afffd`) a la lista de bloqueo del EDR/Antivirus porque se considera un Agente Tesla.
+3. Buscar en los logs de proxy, DNS y endpoints si algún otro equipo interno realizó consultas hacia los indicadores extraídos o ejecutó `ZxAzv.exe`.
+
