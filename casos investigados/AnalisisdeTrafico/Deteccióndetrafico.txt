@@ -21,10 +21,15 @@
 * **IP Maliciosa:** `199.232.214.172` (Reportada en AbuseIPDB con 0% de confianza de abuso y presenta 1 reporte de fuerza bruta)
 * **Dominio:** `BLUEMOONTUESDAY.COM`
 
-* **Táctica:** 
-Se identifica patrón de beaconing C2 luego de la descarga del archivo con malware. Proceso donde una vez infectado un equipo, el malware envía señales periódicas de 30 segundos cada cierto tiempo hacia el servidor del atacante para pedir instrucciones.
+## 5. Mapeo MITRE ATT&CK
 
-## 5. Acciones de Contención y Remediación Recomendadas
+| ID | Técnica / Subtécnica | Táctica | Evidencia en el Caso |
+| :--- | :--- | :--- | :--- |
+| **`T1105`** | **Ingress Tool Transfer** | *Command and Control* | Descarga del archivo ejecutable `.exe` (paquete `24926`) desde el servidor externo `BLUEMOONTUESDAY[.]COM` hacia el host `10.1.17.215`. |
+| **`T1071.001`** | **Application Layer Protocol: Web Protocols** | *Command and Control* | Comunicación periódica (*beaconing* cada 30 segundos) sobre protocolos web hacia `199[.]232[.]214[.]172` para recibir comandos del atacante. |
+| **`T1204.002`** | **User Execution: Malicious File** | *Execution* | Ejecución del binario `.exe` descargado por el usuario `shutchenson`, iniciando la conexión persistente con el C2. |
+
+## 6. Acciones de Contención y Remediación Recomendadas
 
 Al verificar la IP 199.232.214.172  en VirusTotal, el resultado fue **0/92 detecciones** al momento de la consulta, lo que indica ausencia de coincidencia maliciosa conocida y su ubicación es Estados Unidos. Por lo que se necesita vigilar la IP.
 Verificar que el dominio BLUEMOONTUESDAY.COM este bloqueado del firewall
