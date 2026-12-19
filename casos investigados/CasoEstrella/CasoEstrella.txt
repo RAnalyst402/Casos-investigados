@@ -1,0 +1,49 @@
+# Reporte (Caso Estrella): Investigación de Incidente de Extremo a Extremo — Alerta SOC332 (CosmicDuke / APT29)
+
+- **ID de Alerta / Evento:** `EventID 310` — `SOC332 - CosmicDuke Malware Activity Detected (APT29)`
+- **Fecha y Hora del Incidente:** `2024-10-15T10:35:12+03:00`
+- **Host Afectado:** `Ricky` (`172.16.17.133`)
+- **Usuario Comprometido:** `LetsDefend`
+- **Artefacto Principal:** `C:\Users\LetsDefend\Downloads\chrome-updates\Chrome_updates.exe`
+- **Hash SHA-256:** `b5c571cbe24b37359eb4018bac19e37a2ffc6108d6d1cb5c8c22640397c47596`
+- **Herramientas Utilizadas:** CyberChef, VirusTotal y AbuseIPDB 
+- **Severidad:** Alta
+- **Estado:**Contención Recomendada
+
+## 1. Resumen Ejecutivo
+El `2024-10-15` a las `10:35:12 (+03:00)` se generó la alerta crítica **SOC332** tras detectarse la ejecución del binario sospechoso `Chrome_updates.exe` en el endpoint `Ricky` (`172.16.17.133`). El análisis de inteligencia de amenazas y comportamiento confirma actividad maliciosa asociada a CosmicDuke / APT29, ingresando a través del correo electrónico desde `dawid[.]tomaszewski@resetlocations[.]com`, ejecutándose desde la carpeta de descargas del usuario y estableciendo mecanismos de persistencia y comunicación externa.
+
+## 2. Reconstrucción Cronológica (Cadena de Ataque de Extremo a Extremo)
+
+| Fase | Momento Clave | Evidencia Técnica Observada |
+| :--- | :--- | :--- |
+| **1. Entrada (Initial Access)** | Previo a `10:35:12` | Recepción de correo electrónico desde `dawid[.]tomaszewski@resetlocations[.]com` el usuario dio clic sobre el enlace para actualizar Google Chrome, esto desencadenó la descarga/extracción del falso actualizador `Chrome_updates.exe` en `C:\Users\LetsDefend\Downloads\chrome-updates\`. |
+| **2. Ejecución y Persistencia** | `2024-10-15 10:35:12` | Ejecución de `Chrome_updates.exe` en el host `Ricky` (`172.16.17.133`), desencadenando actividad de intérprete de comandos (`T1059.003`), descubrimiento del sistema/procesos/registro (`T1082`, `T1057`, `T1012`) y persistencia vía tareas programadas y servicios (`T1053.005`, `T1543.003`). |
+| **3. Conexión Externa (C2)** | Posterior a la ejecución | Comunicación saliente desde `172.16.17.133` la IP interna de la víctima (Ricky) dentro de la red del laboratorio. |
+| **4. Impacto** | Activo durante el incidente | Compromiso del endpoint `Ricky` (`172.16.17.133`) bajo la sesión del usuario `LetsDefend`, con riesgo de persistencia y exfiltración de información del sistema. |
+
+## 3. Análisis Técnico de Artefactos e Inteligencia de Amenazas
+- **Análisis del Binario (`Chrome_updates.exe`):**
+  - **Ruta:** `C:\Users\LetsDefend\Downloads\chrome-updates\Chrome_updates.exe`
+  - **SHA-256:** `b5c571cbe24b37359eb4018bac19e37a2ffc6108d6d1cb5c8c22640397c47596`
+  - **Resultado en VirusTotal:** 62/65 motores lo detectan como malicioso; con actividad malware tipo troyano/miniduke observada relacionado a CosmicDuke/APT29.
+
+## 4. Mapeo MITRE ATT&CK
+- **`T1059.003` — Intérprete de comandos y scripts de Windows**
+- **`T1053.005` — Tarea programada**
+- **`T1543.003` — Creación o modificación de procesos del sistema: Servicios de  Windows**
+- **`T1012` — Consulta del registro**
+- **`T1057` — Detección de procesos**
+- **`T1082` — Detección de información del sistema**
+
+## 5. Indicadores de Compromiso (IoCs — *Defanged*)
+- **Hash SHA-256:** `b5c571cbe24b37359eb4018bac19e37a2ffc6108d6d1cb5c8c22640397c47596`
+- **Remitente sospechoso:** `dawid[.]tomaszewski@resetlocations[.]com`
+- **Nombre de archivo / Ruta:** `Chrome_updates.exe` (`C:\Users\LetsDefend\Downloads\chrome-updates\Chrome_updates.exe`)
+- **IPs C2:** No se observaron IPs/dominios C2 públicos asociados en VirusTotal Relations. 
+
+## 6. Plan de Contención, Erradicación y Recuperación
+1. **Aislamiento inmediato:** Aislar el host `Ricky` (`172.16.17.133`) de la red corporativa para cortar cualquier intento de comunicación saliente o movimiento lateral. 
+2. **Bloqueo perimetral:** Bloquear el hash SHA-256 en el EDR/Antivirus, bloquear el remitente `dawid[.]tomaszewski@resetlocations[.]com` y el dominio `resetlocations[.]com` en la pasarela de correo, y monitorear conexiones salientes anómalas desde `172.16.17.133`. 
+3. **Erradicación en el endpoint:** Eliminar `Chrome_updates.exe`, revisar y eliminar tareas programadas (`T1053.005`) y servicios maliciosos (`T1543.003`) creados alrededor de `2024-10-15 10:35:12`. 
+4. **Búsqueda retrospectiva (*Threat Hunting*):** Verificar en los logs de correo y endpoints si otros usuarios recibieron adjuntos o enlaces desde `resetlocations[.]com`. 
