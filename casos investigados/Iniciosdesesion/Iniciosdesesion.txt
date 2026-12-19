@@ -15,12 +15,18 @@
 
 |** 4624** | No se registra al momento del reporte evento exitoso de ingreso al equipo después de las 19:04:52.
 
-
-
 ## Notas de investigación
 - **Evento: ** El evento 4625 registró en el código de estado  0xc000006d el cual confirma que el intento de inicio de sesión no es valido debido a que el usuario o la contraseña son incorrectos, el código de subestado 0xc0000380 rechaza el acceso por directiva de seguridad sobre la cuenta.
 - **Ruido:** Se observan servicios del sistema y tareas programadas con actividad regular en la computadora del administrador antes del acceso físico no autorizado para iniciar sesión.
 - **Inspección de horario:** El administrador ya no estaba en su escritorio cuando fueron los intentos de inicio de sesión, su jornada laboral termina a las 16:00:00. Valida el acceso físico no autorizado al equipo.
+
+## Mapeo MITRE ATT&CK
+
+| ID | Técnica / Subtécnica | Táctica | Evidencia en el Caso |
+| :--- | :--- | :--- | :--- |
+| **`T1110`** | **Brute Force** (Fuerza Bruta) | *Credential Access* | Múltiples intentos fallidos consecutivos de autenticación (`Event ID 4625`) contra la cuenta de administrador. |
+| **`T1110.001`** | **Brute Force: Password Guessing** (Adivinación de contraseñas) | *Credential Access* | Ensayo manual de credenciales incorrectas (`0xc000006d`) en dos ráfagas (`16:19` y `19:04`) tras el abandono del puesto de trabajo. |
+
 ## Recomendaciones:
 - **Política de seguridad de la empresa**: Reforzar a través de la capacitación la importancia de activar la pantalla de bloqueo manual Windows + L cuando se levanten de su estación de trabajo y agregar el bloqueo automático por inactividad.
 - **Restricción de acceso**: Delimite zonas para el acceso solo a personal autorizado donde se encuentre equipo con información sensible. Agregar restricciones de horario en el equipo específico.
