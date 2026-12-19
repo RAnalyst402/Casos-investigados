@@ -1,31 +1,38 @@
-# Reporte de Incidente: Equipo infectado
+# Reporte de Incidente: Phishing y Suplantación de Actualización de Windows 11
 
 ## 1. Resumen Ejecutivo
-* **Severidad:** Alta
-* **Veredicto:** Verdadero Positivo 
-* **Estado:** Contenido
-* **Resumen:** En la bandeja de entrada de correo electrónico dylan@letsdefend.io, invita a instalar sistema operativo Windows 11, se bloqueó el correo electrónico del remitente y el puerto de origen se agregó al firewall.
+- **Severidad:** Alta
+- **Veredicto:** Verdadero Positivo
+- **Estado:** Contenido
+- **Resumen:** Se detectó un correo de phishing en la bandeja de entrada de `dylan@letsdefend.io` invitando a instalar una supuesta actualización gratuita de Windows 11 Pro. Tras hacer clic en el enlace, el usuario fue redirigido a un sitio fraudulento (`hxxps[://]www[.]windows-update[.]site/`) que suplanta la página oficial de Microsoft. Se procedió a bloquear el remitente en la pasarela de correo y la IP de origen en el firewall.
 
 ## 2. Detalles de la Alerta y Activos Afectados
-* **Fecha y hora (UTC):** 2025-03-13 00:44:00
-* **Herramienta de detección :** AbuseIPDB y Virus Total
-* **IP remitente:** `132.232.40.201
-* **Usuario involucrado:** `dylan`
+- **Fecha y hora (UTC):** `2025-03-13 00:44:00`
+- **Herramientas de detección:** AbuseIPDB, VirusTotal, CyberChef
+- **IP remitente:** `132[.]232[.]40[.]201`
+- **Usuario involucrado:** `dylan` (`dylan@letsdefend.io`)
 
 ## 3. Línea de Tiempo y Análisis Técnico
-1. **00:44:00** - El usuario recibió un correo con el asunto *"Actualice su sistema a Windows 11 Pro GRATIS"* desde `update@windows-update.site`
-2. El usuario dio clic sobre el botón actualizar ahora. El equipo ahora presenta una página web similar al oficial de Windows.
+1. **`00:44:00 UTC` — Recepción de Phishing:** El usuario `dylan` recibió un correo electrónico desde `update@windows-update[.]site` con el asunto *"Actualice su sistema a Windows 11 Pro GRATIS"*.
+2. **Interacción y Redirección:** El usuario hizo clic en el botón *"Actualizar ahora"*, abriendo una página web fraudulenta que imita visualmente el portal oficial de Windows para engañar a la víctima y distribuir malware/spyware.
 
-## 4. Indicadores de Compromiso (IoCs)
-* **IP Maliciosa:** `132.232.40.201` (Reportada en AbuseIPDB con 0% de confianza de abuso hasta la fecha, el país de origen es China)
-* **Dominio:** `https://www.windows-update.site/` reportado en VirusTotal Al consultar la url en VirusTotal, el resultado fue **9/93 detecciones** al momento de la consulta, categorizado como sitio de malware que contiene spyware.
-* **Táctica:** Envío de correo electrónico con invitación a actualizar el sistema operativo a la versión más reciente.
+## 4. Indicadores de Compromiso (IoCs — *Defanged*)
+- **IP Maliciosa:** `132[.]232[.]40[.]201` (Geolocalizada en China; reportada en AbuseIPDB con `0%` de confianza de abuso al momento del análisis).
+- **URL / Dominio Malicioso:** `hxxps[://]www[.]windows-update[.]site/` (`windows-update[.]site` — Detectado en VirusTotal por **9/93 motores** como sitio de malware/spyware).
+- **Remitente Malicioso:** `update@windows-update[.]site`
 
-## 5. Acciones de Contención y Remediación Recomendadas
-1. Aislar el equipo del usuario dylan de la red.
-2. Bloquear la IP 132.232.40.201 y el dominio remitente en el firewall y gateway de correo.
-3. Restablecer las credenciales del usuario `dylan` y revocar sesiones activas.
-4. Buscar la url en el resto de los equipos de la red para descartar propagación y verificar si han reenviado este correo a otros empleados.
+## 5. Mapeo MITRE ATT&CK
 
+| ID | Técnica / Subtécnica | Táctica | Evidencia en el Caso |
+| :--- | :--- | :--- | :--- |
+| **`T1566`** | **Phishing** | *Initial Access* | Envío de correo electrónico malicioso a la bandeja de entrada de `dylan@letsdefend.io`. |
+| **`T1566.002`** | **Phishing: Spearphishing Link** | *Initial Access* | Correo con el señuelo *"Actualice su sistema a Windows 11 Pro GRATIS"* conteniendo un enlace hacia el dominio fraudulento. |
+| **`T1204.001`** | **User Execution: Malicious Link** | *Execution* | El usuario hizo clic en el botón *"Actualizar ahora"*, abriendo el portal malicioso en el navegador. |
+| **`T1036`** | **Masquerading** (Enmascaramiento) | *Defense Evasion* | Suplantación de identidad visual y de dominio (`windows-update[.]site`) imitando una actualización oficial de Microsoft Windows 11. |
 
+## 6. Acciones de Contención y Remediación Recomendadas
+1. **Aislamiento preventivo:** Aislar el equipo del usuario `dylan` de la red corporativa para revisar si se descargó o ejecutó algún binario desde el sitio fraudulento.
+2. **Bloqueo perimetral:** Bloquear la IP `132[.]232[.]40[.]201` en el firewall, el dominio `windows-update[.]site` en el proxy/DNS corporativo y el remitente `update@windows-update[.]site` en el *Secure Email Gateway*.
+3. **Gestión de identidad:** Restablecer las credenciales del usuario `dylan` y revocar sus sesiones activas en caso de haber ingresado datos en la página falsa.
+4. **Búsqueda retrospectiva (*Threat Hunting*):** Verificar en los logs de correo y proxy si otros usuarios recibieron el mismo mensaje o accedieron a `windows-update[.]site`.
 
