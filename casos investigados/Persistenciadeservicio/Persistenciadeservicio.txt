@@ -25,8 +25,13 @@ Datos extraídos del registro de instalación de servicio en el Visor de Eventos
 | **Tipo de servicio ** | Inicio automático según servicio de modo de usuario | Define si arranca automáticamente con el sistema o bajo demanda. |
 | **Cuenta del servicio** | LocalSystem | Contexto de privilegios con el que correría el proceso. |
 
-## 3. Táctica
-- **Táctica:** Persistencia de un servicio instalado por un atacante, su arranque esta vinculado con el inicio del equipo.
+## 3. Mapeo MITRE ATT&CK
+
+| ID | Técnica / Subtécnica | Táctica | Evidencia en el Caso |
+| :--- | :--- | :--- | :--- |
+| **`T1543.003`** | **Create or Modify System Process: Windows Service** | *Persistence*, *Privilege Escalation* | Registro de un nuevo servicio en Windows (`TestSOC7045`) detectado mediante el Event ID `7045` con ejecución automática y privilegios `LocalSystem`. |
+| **`T1569.002`** | **System Services: Service Execution** | *Execution* | Configuración del parámetro `ImagePath` para ejecutar un comando/binario a través del Administrador de Control de Servicios (SCM). |
+| **`T1059.001`** | **Command and Scripting Interpreter: PowerShell** | *Execution* | Uso de consola PowerShell con privilegios administrativos para la gestión y eliminación del servicio de prueba. |
 
 ## 4. Nota de Cobertura de Telemetría (Detección)
 **El Event ID 7045** en `Sistema` ofrece visibilidad inmediata sin configuración adicional para detectar persistencia basada en servicios.
@@ -34,5 +39,4 @@ Datos extraídos del registro de instalación de servicio en el Visor de Eventos
 ## 5. Acciones de Remediación y Validación
 1. Se detuvo y eliminó el servicio de prueba del sistema (sc.exe delete TestSOC7045) con el uso de PowerShell como administrador para ejecutar el comando Unregister-ScheduledTask -TaskName "TestSOC4698" -Confirm:$false
 sc.exe delete TestSOC7045
-2. Se verificó que no quedaran binarios sospechosos asociados a  C:\Windows\System32\svchost.exe -k netsvcs  en rutas no estándar .
-
+2. Se verificó que no quedaran binarios sospechosos asociados a  C:\Windows\System32\svchost.exe -k netsvcs  en rutas no estándar.
